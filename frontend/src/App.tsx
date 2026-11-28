@@ -8,6 +8,8 @@ import PairingPage from "./pages/PairingPage";
 import GamesPage from "./pages/GamesPage";
 import ConfirmPage from "./pages/ConfirmPage";
 import StandingsPage from "./pages/StandingsPage";
+import RefereeBoardPage from "./pages/RefereeBoardPage";
+import SpectatorPage from "./pages/SpectatorPage";
 
 function LoginBox({ onLogin }: { onLogin: (a: AuthState) => void }) {
   const [username, setUsername] = useState("chief");
@@ -77,6 +79,8 @@ export default function App() {
           <NavLink to="/register">登记</NavLink>
           <NavLink to="/pairing">编排</NavLink>
           <NavLink to="/games">开结赛</NavLink>
+          <NavLink to="/board">裁判录盘</NavLink>
+          <NavLink to="/spectate">公开观赛</NavLink>
           <NavLink to="/confirm">选手确认</NavLink>
           <NavLink to="/standings">积分榜</NavLink>
         </nav>
@@ -112,6 +116,8 @@ export default function App() {
           <Route path="/register" element={<RegisterPage auth={auth} onChanged={refreshMeta} />} />
           <Route path="/pairing" element={<PairingPage auth={auth} onChanged={refreshMeta} />} />
           <Route path="/games" element={<GamesPage auth={auth} onChanged={refreshMeta} />} />
+          <Route path="/board" element={<RefereeBoardPage auth={auth} onChanged={refreshMeta} />} />
+          <Route path="/spectate" element={<SpectatorPage />} />
           <Route path="/confirm" element={<ConfirmPage />} />
           <Route path="/standings" element={<StandingsPage />} />
         </Routes>

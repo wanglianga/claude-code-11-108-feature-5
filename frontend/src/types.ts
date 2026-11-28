@@ -109,3 +109,93 @@ export interface AuthState {
   role: string;
   name: string;
 }
+
+export interface BoardMove {
+  step_no: number;
+  color: "black" | "white";
+  coord: string;
+  confirmed_at: string;
+  confirmed?: boolean;
+  note?: string | null;
+  revised?: boolean;
+  revision_count?: number;
+  public?: boolean;
+}
+
+export interface BoardRevision {
+  step_no: number;
+  old_coord: string;
+  new_coord: string;
+  reason: string;
+  was_public?: boolean;
+  revised_at: string;
+}
+
+export interface StaffBoard {
+  game_id: number;
+  board_id: number;
+  size: number;
+  table_no: number;
+  round_number: number;
+  player1: GamePlayer | null;
+  player2: GamePlayer | null;
+  game_status: string;
+  policy: "time" | "steps";
+  delay_seconds: number;
+  hold_last: number;
+  board_status: "active" | "paused" | "ended";
+  pause_reason: string | null;
+  paused_at: string | null;
+  full_released: boolean;
+  released_at: string | null;
+  total_steps: number;
+  confirmed_continuous: number;
+  visible_count: number;
+  server_time: string;
+  moves: BoardMove[];
+  revisions: BoardRevision[];
+  note?: string | null;
+}
+
+export interface PublicBoard {
+  game_id: number;
+  board_id: number;
+  size: number;
+  table_no: number;
+  round_number: number;
+  player1: GamePlayer | null;
+  player2: GamePlayer | null;
+  game_status: string;
+  policy: "time" | "steps";
+  delay_seconds: number;
+  hold_last: number;
+  board_status: string;
+  pause_reason: string | null;
+  full_released: boolean;
+  visible_count: number;
+  max_replay: number;
+  replay_at: number;
+  has_more: boolean;
+  next_release_at: string | null;
+  server_time: string;
+  moves: BoardMove[];
+  revisions: BoardRevision[];
+}
+
+export interface PublicBoardItem {
+  game_id: number;
+  table_no: number;
+  round_number: number;
+  player1: GamePlayer | null;
+  player2: GamePlayer | null;
+  board_status: string;
+  policy: "time" | "steps";
+  visible_count: number;
+  full_released: boolean;
+  pause_reason: string | null;
+}
+
+export interface PublicBoardList {
+  round_number: number;
+  boards: PublicBoardItem[];
+}

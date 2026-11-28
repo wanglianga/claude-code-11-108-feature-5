@@ -134,3 +134,34 @@ input, select {
 .assignment strong { color: var(--accent); }
 .events-list { font-size: 12px; color: var(--muted); max-height: 260px; overflow-y: auto; }
 .events-list div { padding: 3px 0; border-bottom: 1px dashed var(--line); }
+
+/* ===== 9×9 棋盘与延迟观赛 ===== */
+.board-layout { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.board-side { flex: 1; min-width: 320px; }
+.board-side h4 { margin: 14px 0 6px; font-size: 13px; }
+.stat-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.action-group.wrap { flex-wrap: wrap; gap: 8px; }
+.action-group.wrap label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+
+.board-wrap { background: #f5e9c9; border: 1px solid #c9b487; border-radius: 8px; padding: 14px; }
+.board-grid { display: grid; gap: 2px; }
+.board-corner { width: 22px; height: 22px; }
+.board-axis {
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: #7c6a3f; font-weight: 600;
+}
+.board-cell {
+  width: 34px; height: 34px; background: #e8d6a8; border: 1px solid #d3bd8a;
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.stone {
+  width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 11px; font-weight: 700; user-select: none;
+}
+.stone-black { background: #1f2933; color: #fff; border: 1px solid #000; }
+.stone-white { background: #fff; color: #1f2933; border: 1px solid #94a3b8; }
+.stone-private { opacity: 0.35; outline: 2px dashed var(--bad); outline-offset: 1px; }
+.stone-revised { box-shadow: 0 0 0 2px var(--warn); }
+.row-pending { background: #fef3c7; }
+.row-dim { opacity: 0.45; }
+input[type="range"] { width: 100%; margin: 6px 0; }

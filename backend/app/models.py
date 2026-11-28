@@ -135,3 +135,73 @@ class Event(Base):
     actor: Mapped[str] = mapped_column(String(60))
     action: Mapped[str] = mapped_column(String(60))
     detail: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
+class Board(Base):
+    """9×9 棋盘：一局已开赛的非轮空对局至多一个；裁判录子、观众延迟观赛都围绕它。"""
+    __tablename__ = "boards"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    game_id: Mapped[int] = mapped_column(
+        ForeignKey("games.id"), unique=True, index=True
+    )
+    size: Mapped[int] = mapped_column(Integer, default=9)
+    # delay_seconds=0 且 hold_last>0 → 步数政策；delay_seconds>0 → 时间政策
+    delay_seconds: Mapped[int] = mapped_column(Integer, default=30)
+    hold_last: Mapped[int] = mapped_column(Integer, default=0)
+    # active | paused | ended
+    status: Mapped[str] = mapped_column(String(20), default="active")
+    pause_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    paused_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # 赛事结束不自动公开；裁判长批准全谱后才解除延迟
+    full_released: Mapped[bool] = mapped_column(Boolean, default=False)
+    released_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    moves: Mapped[list["Move"]] = relationship(
+        back_populates="board", order_by="Move.step_no", cascade="all, delete-orphan"
+    )
+
+
+class Move(Base):
+    """步记录仅有：步号、黑白、坐标、服务端确认时刻；不据此判胜负。
+
+    待核步（缺步/冲突落子）confirmed=False，不进入连续谱；
+    修订不删原行，而是写 MoveRevision 并在原行留痕。
+    """
+    __tablename__ = "moves"
+    __table_args__ = (UniqueConstraint("board_id", "step_no"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    board_id: Mapped[int] = mapped_column(ForeignKey("boards.id"), index=True)
+    step_no: Mapped[int] = mapped_column(Integer)
+    color: Mapped[str] = mapped_column(String(5))  # black | white
+    coord: Mapped[str] = mapped_column(String(4))  # 9×9：A1..J9（跳过 I）
+    confirmed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # False = 待核（缺口/冲突），不属于已确认连续谱
+    confirmed: Mapped[bool] = mapped_column(Boolean, default=True)
+    note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # 修订留痕（原坐标仍保留在 revisions 中）
+    superseded: Mapped[bool] = mapped_column(Boolean, default=False)
+    revision_count: Mapped[int] = mapped_column(Integer, default=0)
+
+    board: Mapped[Board] = relationship(back_populates="moves")
+
+
+class MoveRevision(Base):
+    """落子更正历史：已公开步更正要标修订并重建公开盘，原坐标保留可审计。"""
+    __tablename__ = "move_revisions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    move_id: Mapped[int] = mapped_column(ForeignKey("moves.id"), index=True)
+    board_id: Mapped[int] = mapped_column(ForeignKey("boards.id"), index=True)
+    step_no: Mapped[int] = mapped_column(Integer)
+    old_coord: Mapped[str] = mapped_column(String(4))
+    new_coord: Mapped[str] = mapped_column(String(4))
+    reason: Mapped[str] = mapped_column(String(200), default="")
+    was_public: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -39,8 +39,9 @@ def seed(db: Session) -> None:
 
 
 def reset_and_seed(db: Session) -> None:
-    from .models import Attendance, Event, Game, Report
-    for model in (Report, Game, Attendance, Event, Round, Tournament, Player, User):
+    from .models import Attendance, Board, Event, Game, Move, MoveRevision, Report
+    for model in (MoveRevision, Move, Board, Report, Game, Attendance, Event,
+                  Round, Tournament, Player, User):
         db.query(model).delete()
     db.commit()
     seed(db)

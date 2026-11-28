@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .db import engine
 from .models import Base
-from .routers import auth, games, meta, players, rounds, standings
+from .routers import auth, boards, games, meta, players, rounds, standings
 from .seed import seed
 
 app = FastAPI(
@@ -23,6 +23,8 @@ app.include_router(auth.router)
 app.include_router(players.router)
 app.include_router(rounds.router)
 app.include_router(games.router)
+app.include_router(boards.staff_router)
+app.include_router(boards.public_router)
 app.include_router(standings.router)
 app.include_router(meta.router)
 

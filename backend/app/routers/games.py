@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import Game, Player, Report, Round, User, utcnow
+from .. import board_service
 from ..schemas import ConfirmIn, CorrectIn, PlayerReportIn, RefereeReportIn, RuleIn
 from ..security import require_chief, require_staff
 from ..services import RESULT_POINTS, check_round_completion, log_event
@@ -110,6 +111,7 @@ def start_game(
     if g.status != "ready":
         raise HTTPException(409, "双方选手尚未全部确认对手，不能开赛")
     g.status = "started"
+    board_service.ensure_board(db, g)  # 现场真正开赛才建 9×9 棋盘供裁判录子
     log_event(db, user.display_name, "game_started",
               {"game": g.id, "table": g.table_no})
     db.commit()
@@ -187,6 +189,7 @@ def player_report(game_id: int, body: PlayerReportIn, db: Session = Depends(get_
     _evaluate(g)
     rnd = db.get(Round, g.round_id)
     check_round_completion(db, rnd)
+    board_service.end_board_if_confirmed(db, g)
     log_event(db, player.name if player else str(body.player_id), "player_report",
               {"game": g.id, "result": body.result, "status": g.status})
     db.commit()
@@ -213,6 +216,7 @@ def referee_report(
     _evaluate(g)
     rnd = db.get(Round, g.round_id)
     check_round_completion(db, rnd)
+    board_service.end_board_if_confirmed(db, g)
     log_event(db, user.display_name, "referee_report",
               {"game": g.id, "result": body.result, "deduped": not fresh})
     db.commit()
@@ -240,6 +244,7 @@ def chief_rule(
     g.confirmed_at = utcnow()
     rnd = db.get(Round, g.round_id)
     check_round_completion(db, rnd)
+    board_service.end_board_if_confirmed(db, g)
     log_event(db, user.display_name, "chief_ruling",
               {"game": g.id, "result": body.result, "reason": body.reason})
     db.commit()
